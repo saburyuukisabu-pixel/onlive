@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONLIVE — Live Streaming</title>
+<style>
+:root{--bg:#0d0d14;--panel:#171722;--panel2:#202031;--text:#f5f3ff;--muted:#a6a3b8;--line:#302d43;--accent:#a78bfa;--accent2:#6ee7d8;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#342451 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:linear-gradient(135deg,#a78bfa,#7c6cf0);color:#171326;font-weight:750}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:70px;display:flex;align-items:center;gap:22px;padding:0 5vw;border-bottom:1px solid #ffffff12;position:sticky;top:0;background:#0d0d14eF;backdrop-filter:blur(16px);z-index:5}
+.logo{font-weight:950;letter-spacing:1.8px;font-size:24px;background:linear-gradient(90deg,#c4b5fd,#6ee7d8);color:transparent;background-clip:text;cursor:pointer}
+.search{flex:1;max-width:560px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}.search input{background:transparent;border:0;outline:0;color:var(--text);padding:11px 14px;width:100%}.search button{border-radius:0;padding:0 17px}
+.header-actions{margin-left:auto;display:flex;gap:9px;align-items:center}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6ee7d8,#a78bfa);color:#161322;font-weight:900}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1500px;margin:auto}.sidebar{padding:26px 16px;border-right:1px solid #ffffff10;min-height:calc(100vh - 70px)}.sidebtn{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:4px 0;background:transparent;color:var(--muted);border:1px solid transparent}.sidebtn.active,.sidebtn:hover{background:var(--panel);color:var(--text);border-color:var(--line)}.side-title{color:#77748b;font-size:11px;letter-spacing:1.5px;margin:24px 12px 8px}
+main{padding:30px clamp(18px,3vw,44px) 70px;min-width:0}.hero{border:1px solid #ffffff16;border-radius:24px;padding:27px;background:linear-gradient(110deg,#28203f,#171b2a 65%,#172b34);display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:27px}.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.12;margin:0 0 10px}.hero p{color:#c1bdd2;margin:0 0 18px}.hero-mark{font-size:74px;opacity:.85}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.section-head h2{font-size:20px;margin:0}.muted{color:var(--muted)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}.chip{padding:8px 13px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px}.chip.active{background:#30264a;border-color:#8068c8;color:#e9ddff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden;cursor:pointer;transition:.18s}.card:hover{transform:translateY(-3px);border-color:#7867a9}.thumb{aspect-ratio:16/9;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#49365f,#202c48)}.thumb:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#ffffff12;right:-30px;top:-70px}.thumb .emoji{font-size:55px;filter:drop-shadow(0 8px 16px #0005)}.live{position:absolute;top:12px;left:12px;background:#f43f5e;color:white;font-size:11px;font-weight:900;padding:4px 8px;border-radius:6px}.viewers{position:absolute;right:12px;bottom:12px;background:#090910c9;padding:4px 8px;border-radius:6px;font-size:12px}.card-body{padding:13px}.card-body h3{font-size:15px;margin:0 0 5px}.card-body p{margin:0;color:var(--muted);font-size:13px}.tag{font-size:11px;color:#d8ccff;background:#30264a;padding:3px 8px;border-radius:20px;display:inline-block;margin-top:9px}
+.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+.page{display:none}.page.active{display:block}
+.stream-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}.player{background:#050509;border-radius:18px;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid var(--line);position:relative}.player-inner{text-align:center;color:#b9b1ce}.player-inner .big{font-size:56px}.chat{background:var(--panel);border:1px solid var(--line);border-radius:17px;display:flex;flex-direction:column;min-height:420px;max-height:560px}.chat h3{padding:14px;margin:0;border-bottom:1px solid var(--line)}.messages{padding:13px;overflow:auto;flex:1}.msg{font-size:13px;margin:0 0 11px}.msg b{color:#c4b5fd}.chat-form{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}.chat-form input{min-width:0;flex:1;background:#0e0e17;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text)}
+.profile-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}.cover{height:150px;background:linear-gradient(110deg,#4c3671,#23605e,#25243d)}.profile-content{padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.profile-avatar{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#6ee7d8,#a78bfa);display:grid;place-items:center;font-size:32px;color:#171326;font-weight:900;margin-top:-48px;border:4px solid var(--panel)}.profile-content h2{margin:0}.profile-content p{margin:3px 0;color:var(--muted)}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;background:#0e0e17;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;outline:none}.field textarea{min-height:80px;resize:vertical}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-box{width:min(500px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 80px #0008}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h2{margin:0 0 10px}.notice{padding:12px;border-radius:12px;background:#25213a;color:#d8cefa;font-size:13px;margin:12px 0}
+footer{color:#77748b;font-size:12px;text-align:center;padding:30px 10px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stream-layout{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:720px){header{padding:0 14px;gap:12px}.search{max-width:none}.header-actions .label{display:none}.layout{display:block}.sidebar{display:flex;overflow:auto;min-height:0;padding:9px 12px;border-right:0;border-bottom:1px solid #ffffff10;gap:5px}.side-title{display:none}.sidebtn{width:auto;white-space:nowrap;margin:0;padding:8px 11px}.sidebtn .side-label{display:inline}.grid{grid-template-columns:1fr}.hero{padding:21px}.hero-mark{font-size:48px}.stream-layout{grid-template-columns:1fr}.chat{min-height:300px;max-height:380px}main{padding:20px 14px 50px}.header-actions button{padding:9px}.logo{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="showPage('home')">ONLIVE</div>
+  <div class="search"><input id="searchInput" placeholder="配信・チャンネル・カテゴリーを検索"><button onclick="searchLive()">⌕</button></div>
+  <div class="header-actions"><button class="secondary" onclick="openModal('loginModal')">ログイン</button><button onclick="openModal('channelModal')">チャンネル作成</button><div class="avatar" id="headerAvatar">O</div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <button class="sidebtn active" data-page="home" onclick="showPage('home')">⌂ <span class="side-label">ホーム</span></button>
+  <button class="sidebtn" data-page="following" onclick="showPage('following')">☆ <span class="side-label">登録チャンネル</span></button>
+  <button class="sidebtn" data-page="archive" onclick="showPage('archive')">▣ <span class="side-label">アーカイブ</span></button>
+  <button class="sidebtn" data-page="channel" onclick="showPage('channel')">◉ <span class="side-label">マイチャンネル</span></button>
+  <div class="side-title">カテゴリー</div>
+  <button class="sidebtn" onclick="filterCategory('ゲーム')">🎮 <span class="side-label">ゲーム</span></button>
+  <button class="sidebtn" onclick="filterCategory('雑談')">💬 <span class="side-label">雑談</span></button>
+  <button class="sidebtn" onclick="filterCategory('音楽')">🎵 <span class="side-label">音楽</span></button>
+  <button class="sidebtn" onclick="filterCategory('スポーツ')">⚽ <span class="side-label">スポーツ</span></button>
+  <button class="sidebtn" onclick="filterCategory('勉強・作業')">📚 <span class="side-label">勉強・作業</span></button>
+</aside>
+<main>
+<section class="page active" id="home">
+  <div class="hero"><div><h1>好きな瞬間を、<br>リアルタイムで。</h1><p>ONLIVE — あなたの「見たい」と「届けたい」がつながる場所。</p><button onclick="openModal('channelModal')">チャンネルを作成する →</button></div><div class="hero-mark">◉</div></div>
+  <div class="section-head"><h2>配信を探す</h2><span class="muted" id="resultCount">LIVE NOW</span></div>
+  <div class="chips" id="chips">
+    <button class="chip active" onclick="filterCategory('すべて',this)">すべて</button>
+    <button class="chip" onclick="filterCategory('ゲーム',this)">🎮 ゲーム</button>
+    <button class="chip" onclick="filterCategory('雑談',this)">💬 雑談</button>
+    <button class="chip" onclick="filterCategory('音楽',this)">🎵 音楽</button>
+    <button class="chip" onclick="filterCategory('スポーツ',this)">⚽ スポーツ</button>
+    <button class="chip" onclick="filterCategory('勉強・作業',this)">📚 勉強・作業</button>
+  </div>
+  <div class="grid" id="liveGrid"></div>
+</section>
+<section class="page" id="following"><div class="section-head"><h2>登録チャンネル</h2></div><div class="notice">チャンネル登録した配信者がここに表示されます。</div><div class="grid" id="followingGrid"></div></section>
+<section class="page" id="archive"><div class="section-head"><h2>アーカイブ</h2></div><div class="empty">保存された配信アーカイブはまだありません。</div></section>
+<section class="page" id="watch"><button class="ghost" onclick="showPage('home')">← 配信一覧へ戻る</button><div class="section-head"><h2 id="watchTitle">ライブ配信</h2><span class="tag">● LIVE</span></div><div class="stream-layout"><div><div class="player"><div class="player-inner"><div class="big">▶</div><b>ライブプレイヤーのプレビュー</b><p>実際の映像配信は、配信サーバー接続後に利用できます。</p></div></div><div class="section-head"><div><b id="watchChannel">ONLIVE チャンネル</b><p class="muted" style="margin:3px 0;font-size:13px">配信者のチャンネル</p></div><button class="secondary" id="followBtn" onclick="toggleFollow()">＋ チャンネル登録</button></div><p class="muted">この画面は操作イメージです。配信映像・決済はまだ接続されていません。</p></div><div class="chat"><h3>ライブチャット</h3><div class="messages" id="messages"><p class="msg"><b>ONLIVE：</b>チャットへようこそ！相手を尊重して会話しましょう。</p><p class="msg"><b>viewer_01：</b>こんにちは！</p></div><form class="chat-form" onsubmit="sendMessage(event)"><input id="chatInput" placeholder="コメントを入力..." maxlength="180"><button>送信</button></form></div></div></section>
+<section class="page" id="channel"><div class="section-head"><h2>マイチャンネル</h2><button onclick="openModal('editModal')">編集する</button></div><div class="profile-box"><div class="cover" id="cover"></div><div class="profile-content"><div class="profile-avatar" id="profileAvatar">O</div><div><h2 id="profileName">あなたのチャンネル</h2><p id="profileBio">自己紹介を設定しましょう。</p><span class="muted" style="font-size:12px">登録者 0人</span></div></div></div><div class="section-head"><h2>配信・アーカイブ</h2></div><div class="empty">まだ配信はありません。</div></section>
+<section class="page" id="studio"><div class="section-head"><h2>配信スタジオ</h2></div><div class="notice">このデモではカメラ・マイクを実際に配信しません。実配信には安全な配信サーバーと権限設定が必要です。</div><div class="profile-box" style="padding:20px"><div class="field"><label>配信タイトル</label><input placeholder="配信タイトルを入力"></div><div class="field"><label>カテゴリー</label><select><option>ゲーム</option><option>雑談</option><option>音楽</option><option>スポーツ</option><option>勉強・作業</option></select></div><div class="field"><label>配信の公開範囲</label><select><option>公開</option><option>限定公開</option><option>非公開</option></select></div><button disabled>配信開始（サーバー接続後に利用可能）</button></div></section>
+<footer>ONLIVE プロトタイプ · デモ用データを表示しています</footer>
+</main></div>
+<div class="modal" id="loginModal"><div class="modal-box"><div class="modal-head"><h2>ONLIVEにログイン</h2><button class="ghost" onclick="closeModal('loginModal')">✕</button></div><p class="muted">Googleログインを接続するための画面イメージです。</p><div class="notice">現在はデモ表示です。実際のGoogle認証は未接続です。</div><button class="secondary" style="width:100%" onclick="alert('Google認証はバックエンド接続後に利用できます。')">G  Googleでログイン（デモ）</button></div></div>
+<div class="modal" id="channelModal"><div class="modal-box"><div class="modal-head"><h2>チャンネルを作成</h2><button class="ghost" onclick="closeModal('channelModal')">✕</button></div><div class="notice">本番ではGoogleログイン後に作成できます。このデモではチャンネル情報を画面に反映します。</div><div class="field"><label>チャンネル名</label><input id="newName" placeholder="例：ONLIVEクリエイター"></div><div class="field"><label>アイコンの文字・絵文字</label><input id="newAvatar" maxlength="3" placeholder="例：🌙"></div><button onclick="createChannel()">チャンネルを作成</button></div></div>
+<div class="modal" id="editModal"><div class="modal-box"><div class="modal-head"><h2>チャンネルを編集</h2><button class="ghost" onclick="closeModal('editModal')">✕</button></div><div class="field"><label>チャンネル名</label><input id="editName"></div><div class="field"><label>アイコン（文字・絵文字）</label><input id="editAvatar" maxlength="3"></div><div class="field"><label>自己紹介</label><textarea id="editBio" placeholder="チャンネルの紹介を書こう"></textarea></div><button onclick="saveProfile()">保存する</button></div></div>
+<script>
+const streams=[
+ {id:1,title:"初見歓迎！のんびりゲーム配信",channel:"ねこまる",cat:"ゲーム",viewers:128,emoji:"🎮",bg:"linear-gradient(135deg,#514078,#242c54)"},
+ {id:2,title:"夜のまったり雑談ルーム",channel:"mio_room",cat:"雑談",viewers:76,emoji:"☕",bg:"linear-gradient(135deg,#75445e,#33253f)"},
+ {id:3,title:"作業用BGMとピアノ",channel:"Sora Music",cat:"音楽",viewers:214,emoji:"🎹",bg:"linear-gradient(135deg,#285c65,#222b49)"},
+ {id:4,title:"今日の練習＆試合トーク",channel:"スポーツ広場",cat:"スポーツ",viewers:53,emoji:"⚽",bg:"linear-gradient(135deg,#27634d,#28374c)"},
+ {id:5,title:"一緒に集中！勉強作業配信",channel:"study_days",cat:"勉強・作業",viewers:91,emoji:"📚",bg:"linear-gradient(135deg,#62512e,#2f304d)"},
+ {id:6,title:"新作ゲームを初プレイ！",channel:"pixel_lab",cat:"ゲーム",viewers:342,emoji:"🕹️",bg:"linear-gradient(135deg,#62418b,#1f5262)"}
+];
+let category="すべて",query="",current=null,following=new Set(),profile={name:"あなたのチャンネル",avatar:"O",bio:"自己紹介を設定しましょう。"};
+function card(s){return `<article class="card" onclick="openStream(${s.id})"><div class="thumb" style="background:${s.bg}"><span class="live">● LIVE</span><span class="emoji">${s.emoji}</span><span class="viewers">◉ ${s.viewers}人</span></div><div class="card-body"><h3>${s.title}</h3><p>${s.channel} · ${s.cat}</p><span class="tag">${s.cat}</span></div></article>`}
+function render(){let list=streams.filter(s=>(category==="すべて"||s.cat===category)&&(!query||`${s.title} ${s.channel} ${s.cat}`.toLowerCase().includes(query.toLowerCase())));document.getElementById("liveGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty" style="grid-column:1/-1">該当する配信がありません。</div>';document.getElementById("resultCount").textContent=`${list.length}件の配信`;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.textContent.includes(category)||category==="すべて"&&x.textContent==="すべて"))}
+function searchLive(){query=document.getElementById("searchInput").value.trim();showPage("home");render()}
+function filterCategory(c,el){category=c;query="";document.getElementById("searchInput").value="";render();showPage("home")}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".sidebtn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="following"){let arr=streams.filter(s=>following.has(s.channel));document.getElementById("followingGrid").innerHTML=arr.length?arr.map(card).join(""):'<div class="empty" style="grid-column:1/-1">まだ登録チャンネルはありません。</div>'}if(id==="channel")syncProfile();if(id==="studio"){}window.scrollTo({top:0,behavior:"smooth"})}
+function openStream(id){current=streams.find(s=>s.id===id);document.getElementById("watchTitle").textContent=current.title;document.getElementById("watchChannel").textContent=current.channel;document.getElementById("followBtn").textContent=following.has(current.channel)?"✓ 登録済み":"＋ チャンネル登録";document.getElementById("messages").innerHTML='<p class="msg"><b>ONLIVE：</b>チャットへようこそ！相手を尊重して会話しましょう。</p>';showPage("watch")}
+function toggleFollow(){if(!current)return;if(following.has(current.channel))following.delete(current.channel);else following.add(current.channel);document.getElementById("followBtn").textContent=following.has(current.channel)?"✓ 登録済み":"＋ チャンネル登録"}
+function sendMessage(e){e.preventDefault();let i=document.getElementById("chatInput"),v=i.value.trim();if(!v)return;let p=document.createElement("p");p.className="msg";let b=document.createElement("b");b.textContent=profile.name+"：";p.append(b,document.createTextNode(v));document.getElementById("messages").append(p);i.value="";document.getElementById("messages").scrollTop=99999}
+function openModal(id){if(id==="editModal"){document.getElementById("editName").value=profile.name;document.getElementById("editAvatar").value=profile.avatar;document.getElementById("editBio").value=profile.bio}document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function createChannel(){let n=document.getElementById("newName").value.trim();if(!n){alert("チャンネル名を入力してください");return}profile.name=n;profile.avatar=document.getElementById("newAvatar").value.trim()||"O";profile.bio="ONLIVEへようこそ！";syncProfile();closeModal("channelModal");showPage("channel")}
+function saveProfile(){profile.name=document.getElementById("editName").value.trim()||"あなたのチャンネル";profile.avatar=document.getElementById("editAvatar").value.trim()||"O";profile.bio=document.getElementById("editBio").value.trim();syncProfile();closeModal("editModal")}
+function syncProfile(){document.getElementById("profileName").textContent=profile.name;document.getElementById("profileAvatar").textContent=profile.avatar;document.getElementById("profileBio").textContent=profile.bio;document.getElementById("headerAvatar").textContent=profile.avatar}
+document.getElementById("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchLive()});
+render();
+</script>
+</body></html>
